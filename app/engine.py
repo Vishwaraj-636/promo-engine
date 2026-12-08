@@ -4,7 +4,6 @@ from dataclasses import dataclass, field
 from typing import List, Dict, Any, Optional, Tuple
 
 
-
 @dataclass
 class CartLine:
     sku: str
@@ -51,7 +50,6 @@ def expand_units(cart):
             units.append(CartUnit(ln.line_id, ln.sku, ln.category, ln.unit_price, idx))
             idx += 1
     return units
-
 
 
 def rule_savings(rule, units, used):
@@ -135,7 +133,7 @@ def eligible_order_level(rule, cart_total, ctx):
             or ctx.get("visit_count", 0) >= rule.params["n"]
         )
     if rule.type == "once_30d":
-       
+
         return not ctx.get("redeemed_30d", False)
     return False
 
@@ -212,13 +210,16 @@ def price_cart(cart, rules, version, ctx=None, time_limit_ms=20.0, node_limit=20
 
     # trace
     chosen_set = set(best["combo"])
+    # applied trace
     applied = []
     for rid in best["combo"]:
         if rid == ol_id:
             applied.append({"rule": rid, "saving": ol_extra})
         else:
+            # find the unit-level rule to get its precomputed savings
             s = next((s for (rr, s, c) in rule_info if rr.id == rid), 0)
             applied.append({"rule": rid, "saving": s})
+    # rejected trace
     rejected = [
         {"rule": r.id, "reason": "not_applied"} for r in rules if r.id not in chosen_set
     ]
