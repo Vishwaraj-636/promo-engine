@@ -1,90 +1,77 @@
-# promo-engine
+# Promotion & Pricing Engine (P3)
 
-Promotion and pricing API built with FastAPI. It stores versioned rulesets,
-quotes, and redemptions in PostgreSQL. Prices and discounts are integer minor
-currency units.
+A FastAPI service that prices carts against versioned promotion rules, stores
+quotes, and returns the applied and rejected rules with a line-discount
+allocation. Prices, totals, and persisted discounts are integer minor units.
 
-## requirements.txt
-- FastAPI = web framework
-- uvicorn = server
-- sqlalchemy = DB ORM
-- psycopg = postgres driver
-- pydantic = data validation
-- pytest = tests
-- httpx = test client
+See [docs/design.md](docs/design.md) for architecture and implementation
+details.
 
-## Running locally
+## Run
 
-Install the requirements, make PostgreSQL available, set `DATABASE_URL` if the
-default connection (`postgresql+psycopg://promo:promo@localhost:5432/promo`)
-does not match your setup, then run:
+With Docker Compose:
 
-```shell
+```bash
+docker compose up --build
+```
+
+The API is available at <http://localhost:8000>, with interactive docs at
+<http://localhost:8000/docs>.
+
+For a local run, install dependencies, make PostgreSQL available, and set
+`DATABASE_URL` if the default connection
+(`postgresql+psycopg://promo:promo@localhost:5432/promo`) is not appropriate:
+
+```bash
+python -m pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-The application creates its database tables when `app.main` is imported.
+The application creates its tables when `app.main` is imported.
 
-## docker-compose.yml
-- db runs postgres in a container
-- app builds from Dockerfile and connects to db
-- healthcheck ensures app waits until DB is ready
+## Tests
 
-## Dockerfile
-- Slim python base, install deps first (cached layer), copy code, run uvicorn.
+```bash
+python -m pytest -q
+```
 
-## app
-### db.py
-- engine = connection pool
-- SessionLocal = factory for DB sessions
-- get_db = FastAPI dependency that yields a session and closes it after request
+## API
 
-### main.py
-- `GET /health` checks that the API is responding.
-- `POST /rulesets` publishes a ruleset with the next version; `GET /rulesets/{version}` and `GET /rulesets/latest` retrieve rulesets.
-- `POST /quotes` prices a cart with a selected or latest ruleset and stores the quote; `GET /quotes/{qid}/replay` recalculates a saved quote.
-- `POST /redeem` records a customer's redemption and rejects repeat redemptions of the same rule within 30 days.
-- `GET /spread` allocates a supplied discount across cart lines.
-- See [docs/app_main.md](docs/app_main.md) for endpoint details and request/response behavior.
+- `GET /health` — health check.
+- `POST /rulesets` — publish a ruleset with the next version number.
+- `GET /rulesets/{version}` and `GET /rulesets/latest` — retrieve rulesets.
+- `POST /quotes` — price a cart using the requested or latest ruleset and
+  persist the quote.
+- `GET /quotes/{id}/replay` — reprice a saved quote with its stored ruleset
+  version and report whether the totals match.
+- `POST /redeem` — record a redemption; returns `409` if a matching redemption
+  from the previous 30 days is found.
+- `GET /spread?discount=N&lines=p*q,...` — allocate a discount across lines.
 
-### engine.py
-- Expands each cart line by quantity so unit-level discounts can be applied without reusing a unit.
-- Supports `percent_item`, `percent_cat`, `fixed_item`, `bogo`, `bundle`, `order_threshold`, `nth_visit`, and `once_30d` rules.
-- Searches compatible rule combinations, prevents unit-level rules in the same group from stacking, and applies at most one eligible order-level discount. Search is limited to 20 ms or 20,000 nodes.
-- Uses quote context values `visit_count` and `redeemed_30d` for order-level eligibility, then allocates discounts proportionally across lines.
-- See [docs/app_enigine.md](docs/app_enigine.md) for rule parameters and selection behavior.
+## Known limits
 
-### models.py
-#### rulesets (versioned rules)
-   - id: primary key
-   - version
-   - name
-   - rules
-   - published
-   - created_at
-#### quotes (priced carts with version)
-   - id: primary key
-   - quote_id
-   - cart
-   - context
-   - version
-   - total
-   - discount
-   - applied
-   - rejected
-   - line_discounts
-   - created_at
-#### redemptions (once-per-30-days tracking)
-   - id: primary key
-   - customer_id
-   - rule_id
-   - redeemed_at
+- Rule selection uses a bounded depth-first search with a 20 ms / 20,000-node
+  budget. If the budget is reached, it returns the best combination found so
+  far; it does not guarantee a global optimum or use a greedy fallback.
+- At most one eligible order-level rule is applied. Unit-level rules in the
+  same group cannot stack. The engine currently does not use rule `priority`
+  or `stackable`; equal-savings combinations keep the first one encountered
+  during the search, which depends on input rule order.
+- A quote stores the ruleset version used to price it, but the database does
+  not declare a foreign key from quotes to rulesets. Replay compares totals,
+  not the full quote trace.
+- Redemption checks and inserts within a database transaction, but there is
+  no row lock or uniqueness constraint to prevent concurrent requests from
+  both passing the check.
+- Repeating `POST /quotes` creates a new quote; it is not an idempotency
+  mechanism. There is no authentication or authorization.
+- Line-discount allocation is a breakdown of the quote discount; the service
+  does not integrate with an order-management or refund workflow.
 
-### schemas.py
-Pydantic request models used to validate incoming data:
-- `CartLineIn`: `sku`, `category`, `unit_price`, `qty`, and `line_id`
-- `RuleIn`: `id` and `type`; `priority` defaults to `0`, `group` to `"default"`, `params` to an empty object, and `stackable` to `true`. The engine currently does not use `priority` or `stackable` when selecting rules.
-- `PublishRulesetIn`: ruleset `name` and a list of `RuleIn` rules
-- `QuoteIn`: a list of cart lines; `context` defaults to an empty object and `version` is optional
-- `RedeemIn`: `customer_id` and `rule_id`; `branch` defaults to an empty string
+## Possible next steps
 
+- Compile a rule index to evaluate only rules matching cart SKUs and categories.
+- Add property-based tests for discount spreading.
+- Add a rule simulation endpoint for evaluating draft rules against historical
+  carts.
+- Add database-level concurrency protection for customer redemption limits.

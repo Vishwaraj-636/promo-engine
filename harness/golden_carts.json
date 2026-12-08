@@ -1,0 +1,35 @@
+[
+   {
+      "cart": [
+         {
+            "sku": "shirt",
+            "category": "apparel",
+            "unit_price": 2000,
+            "qty": 2,
+            "line_id": "l1"
+         },
+         {
+            "sku": "cap",
+            "category": "acc",
+            "unit_price": 1000,
+            "qty": 1,
+            "line_id": "l2"
+         }
+      ],
+      "expected_total": 3400,
+      "note": "greedy-wrong: Y on shirts beats X bogo"
+   },
+   {
+      "cart": [
+         {
+            "sku": "shirt",
+            "category": "apparel",
+            "unit_price": 2000,
+            "qty": 1,
+            "line_id": "l1"
+         }
+      ],
+      "expected_total": 1800,
+      "note": "10%? no, 15% exclusive group picks higher"
+   }
+]

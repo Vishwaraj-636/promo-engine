@@ -212,15 +212,6 @@ def price_cart(cart, rules, version, ctx=None, time_limit_ms=20.0, node_limit=20
 
     # trace
     chosen_set = set(best["combo"])
-    applied = [
-        {
-            "rule": rid,
-            "saving": next((r._ol_savings if rid == ol_id else 0) for r in [None])
-            or next((s for (rr, s, c) in rule_info if rr.id == rid), 0),
-        }
-        for rid in best["combo"]
-    ]
-    # simpler: recompute savings per applied
     applied = []
     for rid in best["combo"]:
         if rid == ol_id:
