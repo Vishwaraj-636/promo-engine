@@ -1,5 +1,5 @@
 """Load generator: fires N quotes against a running instance."""
-
+import statistics
 import json, time, urllib.request, concurrent.futures
 
 BASE = "http://localhost:8000"
@@ -27,6 +27,8 @@ RULES = {
 
 
 def main(n=200):
+    if n < 1:
+        raise ValueError("n must be at least 1")
     urllib.request.urlopen(BASE + "/health").read()
     # publish
     req = urllib.request.Request(
@@ -54,22 +56,29 @@ def main(n=200):
         ],
         "context": {},
     }
-    t0 = time.time()
+    t0 = time.perf_counter()
 
     def one(_):
+        start = time.perf_counter()
         r = urllib.request.Request(
             BASE + "/quotes",
             data=json.dumps(cart).encode(),
             headers={"Content-Type": "application/json"},
         )
         with urllib.request.urlopen(r) as resp:
-            return resp.status
+            resp.read()
+            return time.perf_counter() - start
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=50) as ex:
-        res = list(ex.map(one, range(n)))
-    dt = time.time() - t0
+        durations = list(ex.map(one, range(n)))
+    dt = time.perf_counter() - t0
+    p95 = (
+        statistics.quantiles(durations, n=20)[18]
+        if len(durations) > 1
+        else durations[0]
+    )
     print(
-        f"{n} quotes in {dt:.2f}s -> {n/dt:.0f} rps, p95 approx {dt*1000/n*1.5:.1f}ms"
+        f"{n} quotes in {dt:.2f}s -> {n/dt:.0f} rps, p95: {p95*1000:.2f}ms"
     )
 
 

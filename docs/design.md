@@ -72,7 +72,9 @@ Priority and `stackable` are currently not used by the selection logic.
 - **Search budget reached:** pricing returns the best result found so far; the
   implementation does not log the budget event.
 - **Unknown or inapplicable rule:** it is not selected and appears in
-  `rejected` with the generic `not_applied` reason.
+  `rejected` with the `not_applicable` reason.
+- **Applicable but rejected rule:** `rejection_reasons` explains whether it
+  lost to a better total or conflicted with a selected rule group.
 - **Previously redeemed rule:** a matching redemption found within 30 days
   produces HTTP `409`. Concurrent requests are not serialized.
 - **Quote persistence:** pricing completes before the quote row is added and

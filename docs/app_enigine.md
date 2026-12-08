@@ -9,7 +9,7 @@ The promotion logic is implemented in `app/engine.py`.
 - `CartUnit` represents one physical item expanded from a cart line.
 - `Rule` carries an ID, type, parameters, priority, group, and stackable flag.
 - `Quote` carries the calculated total and discount, rules applied or rejected,
-  ruleset version, and a trace containing per-line discounts.
+  rejection reasons, ruleset version, and a trace containing per-line discounts.
 
 Prices and discounts are integer minor currency units. `expand_units` creates
 one unit for each item in each cart line.
@@ -50,8 +50,10 @@ handled separately by the API.
 
 ## Per-line discount allocation
 
-`spread_discount` distributes the selected discount in proportion to each
-line's `unit_price * qty` weight. Any minor-unit remainder is allocated to
-lines with the largest fractional shares. When all weights are zero, it
-distributes the discount evenly, assigning leftover units to earlier lines.
-Empty carts produce an empty allocation.
+Unit-level savings are assigned to the line containing the discounted unit.
+Bundle savings are apportioned across the selected bundle units by their
+prices. Only order-level savings use `spread_discount`, which distributes the
+discount in proportion to each line's `unit_price * qty` weight. Any minor-unit
+remainder is allocated to lines with the largest fractional shares. When all
+weights are zero, it distributes the discount evenly, assigning leftover units
+to earlier lines. Empty carts produce an empty allocation.

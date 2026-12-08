@@ -1,4 +1,5 @@
 from sqlalchemy import Column, Integer, String, JSON, DateTime, Boolean, Text, func
+from sqlalchemy import UniqueConstraint
 from .db import Base
 
 """ 
@@ -68,3 +69,6 @@ class Redemption(Base):
     customer_id = Column(String(64), index=True, nullable=False)
     rule_id = Column(String(64), nullable=False)
     redeemed_at = Column(DateTime(timezone=True), server_default=func.now())
+    __table_args__ = (
+        UniqueConstraint("customer_id", "rule_id", name="_customer_rule_uc"),
+    )

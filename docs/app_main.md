@@ -39,9 +39,10 @@ omitted or null, the latest ruleset is used. A missing selected ruleset returns
 `404`.
 
 The response contains `quote_id`, `version`, `total`, `discount`, `applied`,
-`rejected`, and `line_discounts`. Applied rules include their savings;
-unapplied rules are reported with the reason `not_applied`. Amounts are integer
-minor currency units.
+`rejected`, `rejection_reasons`, and `line_discounts`. Applied rules include
+their savings; rejected rules include a reason such as `worse_total`,
+`exclusive_with <rule_id>`, or `not_applicable`. Amounts are integer minor
+currency units.
 
 See `app/schemas.py` for the request field definitions.
 

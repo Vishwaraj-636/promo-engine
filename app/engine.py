@@ -39,6 +39,7 @@ class Quote:
     version: int
     applied: List[Dict[str, Any]]
     rejected: List[Dict[str, Any]]
+    rejection_reasons: Dict[str, str]
     trace: List[Dict[str, Any]]
 
 
@@ -165,12 +166,11 @@ def price_cart(cart, rules, version, ctx=None, time_limit_ms=20.0, node_limit=20
     best = {"savings": 0, "combo": [], "used": set()}
     start = time.time()
     nodes = [0]
+    rejection_reasons = {}
 
     def search(i, used_set, chosen, savings):
         nodes[0] += 1
         if nodes[0] > node_limit:
-            return
-        if (time.time() - start) * 1000 > time_limit_ms:
             return
         # update best
         if savings > best["savings"]:
@@ -184,10 +184,11 @@ def price_cart(cart, rules, version, ctx=None, time_limit_ms=20.0, node_limit=20
         # apply
         r, base_sav, base_consumed = rule_info[i]
         # exclusivity: same group can't both apply
-        if any(
-            next((x.group for x in unit_rules if x.id == c), None) == r.group
-            for c in chosen
-        ):
+        conflicting_rule = next(
+            (x for x in unit_rules if x.id in chosen and x.group == r.group), None
+        )
+        if conflicting_rule is not None:
+            rejection_reasons[r.id] = f"exclusive_with {conflicting_rule.id}"
             return
         sav, consumed = rule_savings(r, units, used_set)
         if sav > 0 and not (set(consumed) & used_set):
@@ -220,8 +221,41 @@ def price_cart(cart, rules, version, ctx=None, time_limit_ms=20.0, node_limit=20
             s = next((s for (rr, s, c) in rule_info if rr.id == rid), 0)
             applied.append({"rule": rid, "saving": s})
     # rejected trace
+    unit_rule_ids = {r.id for r, _, _ in rule_info}
+    eligible_order_rule_ids = {r.id for r in ol_candidates}
+    chosen_unit_rules = [r for r in unit_rules if r.id in chosen_set]
+    rejection_reasons = {
+        rule_id: reason
+        for rule_id, reason in rejection_reasons.items()
+        if rule_id not in chosen_set
+    }
+    for r in rules:
+        if r.id in chosen_set:
+            continue
+        conflicting_rule = (
+            next(
+                (selected for selected in chosen_unit_rules if selected.group == r.group),
+                None,
+            )
+            if r in unit_rules
+            else None
+        )
+        if r.id in unit_rule_ids and conflicting_rule is not None:
+            rejection_reasons[r.id] = f"exclusive_with {conflicting_rule.id}"
+        elif r.type in ("order_threshold", "nth_visit", "once_30d"):
+            rejection_reasons[r.id] = (
+                "worse_total"
+                if r.id in eligible_order_rule_ids
+                else "not_applicable"
+            )
+        else:
+            rejection_reasons[r.id] = (
+                "worse_total" if r.id in unit_rule_ids else "not_applicable"
+            )
     rejected = [
-        {"rule": r.id, "reason": "not_applied"} for r in rules if r.id not in chosen_set
+        {"rule": r.id, "reason": rejection_reasons[r.id]}
+        for r in rules
+        if r.id not in chosen_set
     ]
 
     total = base_total - best["savings"]
@@ -229,17 +263,80 @@ def price_cart(cart, rules, version, ctx=None, time_limit_ms=20.0, node_limit=20
         total = 0
         best["savings"] = base_total
 
-    line_discounts = spread_discount(cart, best["savings"])
+    unit_savings = {ln.line_id: 0 for ln in cart}
+    units_by_index = {unit.index: unit for unit in units}
+    used_units = set()
+    rules_by_id = {r.id: r for r in unit_rules}
+    for rule_id in best["combo"]:
+        rule = rules_by_id.get(rule_id)
+        if rule is None:
+            continue
+        saving, consumed = rule_savings(rule, units, used_units)
+        selected_units = [units_by_index[index] for index in consumed]
+        per_unit_savings = {}
+        if rule.type in ("percent_item", "percent_cat"):
+            pct = rule.params["pct"]
+            per_unit_savings = {
+                unit.index: unit.price * pct // 100 for unit in selected_units
+            }
+        elif rule.type == "fixed_item":
+            amount = rule.params["amount"]
+            per_unit_savings = {unit.index: amount for unit in selected_units}
+        elif rule.type == "bogo":
+            get_units = [
+                unit
+                for unit in selected_units
+                if unit.sku == rule.params["get_sku"]
+            ]
+            per_unit_savings = {unit.index: unit.price for unit in get_units}
+        elif rule.type == "bundle" and selected_units:
+            weights = [unit.price for unit in selected_units]
+            weight_total = sum(weights)
+            if weight_total:
+                raw = [saving * weight / weight_total for weight in weights]
+                shares = [int(value) for value in raw]
+                remainder = saving - sum(shares)
+                order = sorted(
+                    range(len(selected_units)),
+                    key=lambda index: (raw[index] - shares[index], index),
+                    reverse=True,
+                )
+                for index in range(remainder):
+                    shares[order[index % len(order)]] += 1
+            else:
+                base = saving // len(selected_units)
+                shares = [base] * len(selected_units)
+                for index in range(saving - base * len(selected_units)):
+                    shares[index] += 1
+            per_unit_savings = {
+                unit.index: shares[index]
+                for index, unit in enumerate(selected_units)
+            }
+        for unit in selected_units:
+            unit_savings[unit.line_id] += per_unit_savings.get(unit.index, 0)
+        used_units.update(consumed)
+
+    order_savings = ol_extra
+    order_line_discounts = spread_discount(cart, order_savings)
+    line_discounts = [
+        {
+            "line_id": line["line_id"],
+            "discount": line["discount"] + unit_savings[line["line_id"]],
+        }
+        for line in order_line_discounts
+    ]
     return Quote(
         total=total,
         discount=best["savings"],
         version=version,
         applied=applied,
         rejected=rejected,
+        rejection_reasons=rejection_reasons,
         trace=[
             {
                 "applied": applied,
                 "rejected": rejected,
+                "rejection_reasons": rejection_reasons,
                 "version": version,
                 "line_discounts": line_discounts,
             }

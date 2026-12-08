@@ -1,5 +1,16 @@
+import json
+from pathlib import Path
+
 import pytest
 from app.engine import price_cart, CartLine, Rule, spread_discount
+
+
+GOLDEN_CASES = json.loads(
+    (Path(__file__).parents[1] / "harness" / "golden_carts.json").read_text(
+        encoding="utf-8"
+    )
+)
+
 
 def rules():
     return [
@@ -70,3 +81,177 @@ def test_percent_cat():
     c = [CartLine(sku="shirt", category="a", unit_price=2000, qty=1, line_id="l1")]
     q = price_cart(c, rs, version=1)
     assert q.total == 1800
+
+
+@pytest.mark.parametrize(
+    "case",
+    GOLDEN_CASES,
+    ids=[f"{case['category']}-{index + 1}" for index, case in enumerate(GOLDEN_CASES)],
+)
+def test_golden_cart_totals(case):
+    cart = [
+        CartLine(
+            sku=line["sku"],
+            category=line["category"],
+            unit_price=line["unit_price"],
+            qty=line["qty"],
+            line_id=f"{index}-{line['sku']}",
+        )
+        for index, line in enumerate(case["cart"])
+    ]
+    ruleset = [
+        Rule(
+            id=rule["id"],
+            priority=rule.get("priority", 0),
+            group=rule.get("group", "default"),
+            type=rule["type"],
+            params=rule["params"],
+            stackable=rule.get("stackable", True),
+        )
+        for rule in case["rules"]
+    ]
+
+    quote = price_cart(cart, ruleset, version=1)
+
+    assert quote.total == case["expected_total"]
+
+
+def test_golden_pack_has_ten_cases_per_category():
+    assert len(GOLDEN_CASES) == 40
+    assert {
+        category: sum(case["category"] == category for case in GOLDEN_CASES)
+        for category in ("bogo", "exclusivity", "order_threshold", "bundle")
+    } == {
+        "bogo": 10,
+        "exclusivity": 10,
+        "order_threshold": 10,
+        "bundle": 10,
+    }
+
+
+def test_unit_savings_stay_on_discounted_lines():
+    cart = [
+        CartLine("shirt", "apparel", 1000, 1, "shirt-line"),
+        CartLine("cap", "accessories", 400, 1, "cap-line"),
+        CartLine("other", "other", 3000, 1, "other-line"),
+    ]
+    rule = Rule(
+        id="B",
+        priority=1,
+        group="bogo",
+        type="bogo",
+        params={"buy_sku": "shirt", "get_sku": "cap"},
+    )
+
+    quote = price_cart(cart, [rule], version=1)
+
+    assert quote.trace[0]["line_discounts"] == [
+        {"line_id": "shirt-line", "discount": 0},
+        {"line_id": "cap-line", "discount": 400},
+        {"line_id": "other-line", "discount": 0},
+    ]
+
+
+def test_order_savings_are_spread_separately_from_unit_savings():
+    cart = [
+        CartLine("item", "c", 1000, 1, "item-line"),
+        CartLine("other", "c", 3000, 1, "other-line"),
+    ]
+    ruleset = [
+        Rule(
+            id="P",
+            priority=1,
+            group="item",
+            type="percent_item",
+            params={"sku": "item", "pct": 10},
+        ),
+        Rule(
+            id="T",
+            priority=2,
+            group="order",
+            type="order_threshold",
+            params={"min_minor": 4000, "amount": 400},
+        ),
+    ]
+
+    quote = price_cart(cart, ruleset, version=1)
+
+    assert quote.discount == 500
+    assert quote.trace[0]["line_discounts"] == [
+        {"line_id": "item-line", "discount": 200},
+        {"line_id": "other-line", "discount": 300},
+    ]
+
+
+def test_rejection_reasons_explain_exclusive_rule():
+    cart = [CartLine("item", "c", 2000, 1, "item-line")]
+    ruleset = [
+        Rule(
+            id="P",
+            priority=1,
+            group="same",
+            type="percent_item",
+            params={"sku": "item", "pct": 10},
+        ),
+        Rule(
+            id="Q",
+            priority=2,
+            group="same",
+            type="percent_item",
+            params={"sku": "item", "pct": 15},
+        ),
+    ]
+
+    quote = price_cart(cart, ruleset, version=1)
+
+    assert quote.rejection_reasons == {"P": "exclusive_with Q"}
+    assert quote.rejected == [{"rule": "P", "reason": "exclusive_with Q"}]
+    assert quote.trace[0]["rejection_reasons"] == quote.rejection_reasons
+
+
+def test_rejection_reasons_explain_lower_savings():
+    cart = [CartLine("item", "c", 2000, 1, "item-line")]
+    ruleset = [
+        Rule(
+            id="P",
+            priority=1,
+            group="first",
+            type="percent_item",
+            params={"sku": "item", "pct": 10},
+        ),
+        Rule(
+            id="Q",
+            priority=2,
+            group="second",
+            type="percent_item",
+            params={"sku": "item", "pct": 15},
+        ),
+    ]
+
+    quote = price_cart(cart, ruleset, version=1)
+
+    assert quote.rejection_reasons == {"P": "worse_total"}
+
+
+def test_inapplicable_rule_is_not_reported_as_group_conflict():
+    cart = [CartLine("item", "c", 2000, 1, "item-line")]
+    ruleset = [
+        Rule(
+            id="P",
+            priority=1,
+            group="same",
+            type="percent_item",
+            params={"sku": "missing", "pct": 10},
+        ),
+        Rule(
+            id="Q",
+            priority=2,
+            group="same",
+            type="percent_item",
+            params={"sku": "item", "pct": 15},
+        ),
+    ]
+
+    quote = price_cart(cart, ruleset, version=1)
+
+    assert quote.rejection_reasons == {"P": "not_applicable"}

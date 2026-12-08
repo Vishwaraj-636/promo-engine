@@ -2,12 +2,15 @@ import uuid
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
 from .db import Base, engine, get_db
 from . import models, schemas
 from .engine import price_cart, CartLine, Rule, spread_discount
+from app import db
 
 Base.metadata.create_all(bind=engine)
 app = FastAPI(title="Promotion & Pricing Engine", version="1.0")
+
 
 @app.get("/health")
 def health():
@@ -90,6 +93,7 @@ def create_quote(body: schemas.QuoteIn, db: Session = Depends(get_db)):
         "discount": q.discount,
         "applied": q.applied,
         "rejected": q.rejected,
+        "rejection_reasons": q.rejection_reasons,
         "line_discounts": q.trace[0]["line_discounts"],
     }
 
@@ -139,8 +143,12 @@ def redeem(body: schemas.RedeemIn, db: Session = Depends(get_db)):
     )
     if existing:
         raise HTTPException(409, "already redeemed within 30 days")
-    db.add(models.Redemption(customer_id=body.customer_id, rule_id=body.rule_id))
-    db.commit()
+    try:
+        db.add(models.Redemption(customer_id=body.customer_id, rule_id=body.rule_id))
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "already redeemed")
     return {
         "status": "redeemed",
         "customer_id": body.customer_id,
