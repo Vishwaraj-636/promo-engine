@@ -1,7 +1,6 @@
 from __future__ import annotations
-import time
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional, Tuple
+from dataclasses import dataclass
+from typing import List, Dict, Any
 
 
 @dataclass
@@ -129,18 +128,18 @@ def eligible_order_level(rule, cart_total, ctx):
     if rule.type == "order_threshold":
         return cart_total >= rule.params["min_minor"]
     if rule.type == "nth_visit":
-        return (
-            ctx.get("visit_count", 0) + 1 == rule.params["n"]
-            or ctx.get("visit_count", 0) >= rule.params["n"]
-        )
+        return ctx.get("visit_count", 0) + 1 == rule.params["n"]
     if rule.type == "once_30d":
 
         return not ctx.get("redeemed_30d", False)
     return False
 
 
-def price_cart(cart, rules, version, ctx=None, time_limit_ms=20.0, node_limit=20000):
+def price_cart(cart, rules, version, ctx=None, node_limit=20000):
+    if node_limit < 1:
+        raise ValueError("node_limit must be at least 1")
     ctx = ctx or {}
+    rules = sorted(rules, key=lambda rule: (rule.priority, rule.id))
     units = expand_units(cart)
     base_total = sum(u.price for u in units)
     cart_total = base_total
@@ -164,16 +163,32 @@ def price_cart(cart, rules, version, ctx=None, time_limit_ms=20.0, node_limit=20
         r._ol_savings = r.params.get("amount", 0)
 
     best = {"savings": 0, "combo": [], "used": set()}
-    start = time.time()
     nodes = [0]
     rejection_reasons = {}
+    rules_by_id = {rule.id: rule for rule in rules}
+
+    def combination_key(rule_ids):
+        return tuple(
+            (rules_by_id[rule_id].priority, rule_id)
+            for rule_id in sorted(
+                rule_ids,
+                key=lambda rule_id: (
+                    rules_by_id[rule_id].priority,
+                    rule_id,
+                ),
+            )
+        )
 
     def search(i, used_set, chosen, savings):
-        nodes[0] += 1
-        if nodes[0] > node_limit:
+        if nodes[0] >= node_limit:
             return
+        nodes[0] += 1
         # update best
-        if savings > best["savings"]:
+        if savings > best["savings"] or (
+            savings == best["savings"]
+            and savings > 0
+            and combination_key(chosen) < combination_key(best["combo"])
+        ):
             best["savings"] = savings
             best["combo"] = list(chosen)
             best["used"] = set(used_set)
@@ -202,7 +217,15 @@ def price_cart(cart, rules, version, ctx=None, time_limit_ms=20.0, node_limit=20
     ol_extra = 0
     ol_id = None
     for r in ol_candidates:
-        if r._ol_savings > ol_extra:
+        if r._ol_savings > ol_extra or (
+            r._ol_savings == ol_extra
+            and r._ol_savings > 0
+            and (
+                ol_id is None
+                or (r.priority, r.id)
+                < (rules_by_id[ol_id].priority, ol_id)
+            )
+        ):
             ol_extra = r._ol_savings
             ol_id = r.id
     if ol_id is not None:

@@ -24,6 +24,23 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  app2:
+    build: .
+    ports:
+      - "8001:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://promo:promo@db:5432/promo
+    depends_on:
+      db:
+        condition: service_healthy
+      app:
+        condition: service_healthy
 
 volumes:
   pgdata:

@@ -1,0 +1,1182 @@
+[
+   {
+      "category": "bogo",
+      "cart": [
+         {
+            "sku": "buy",
+            "category": "c",
+            "unit_price": 1000,
+            "qty": 1
+         },
+         {
+            "sku": "get",
+            "category": "c",
+            "unit_price": 500,
+            "qty": 1
+         }
+      ],
+      "rules": [
+         {
+            "id": "B",
+            "group": "b",
+            "type": "bogo",
+            "params": {
+               "buy_sku": "buy",
+               "get_sku": "get"
+            }
+         }
+      ],
+      "expected_total": 1000
+   },
+   {
+      "category": "bogo",
+      "cart": [
+         {
+            "sku": "buy",
+            "category": "c",
+            "unit_price": 1200,
+            "qty": 1
+         },
+         {
+            "sku": "get",
+            "category": "c",
+            "unit_price": 800,
+            "qty": 1
+         }
+      ],
+      "rules": [
+         {
+            "id": "B",
+            "group": "b",
+            "type": "bogo",
+            "params": {
+               "buy_sku": "buy",
+               "get_sku": "get"
+            }
+         }
+      ],
+      "expected_total": 1200
+   },
+   {
+      "category": "bogo",
+      "cart": [
+         {
+            "sku": "buy",
+            "category": "c",
+            "unit_price": 900,
+            "qty": 2
+         },
+         {
+            "sku": "get",
+            "category": "c",
+            "unit_price": 300,
+            "qty": 1
+         }
+      ],
+      "rules": [
+         {
+            "id": "B",
+            "group": "b",
+            "type": "bogo",
+            "params": {
+               "buy_sku": "buy",
+               "get_sku": "get"
+            }
+         }
+      ],
+      "expected_total": 1800
+   },
+   {
+      "category": "bogo",
+      "cart": [
+         {
+            "sku": "buy",
+            "category": "c",
+            "unit_price": 700,
+            "qty": 1
+         },
+         {
+            "sku": "get",
+            "category": "c",
+            "unit_price": 1100,
+            "qty": 1
+         }
+      ],
+      "rules": [
+         {
+            "id": "B",
+            "group": "b",
+            "type": "bogo",
+            "params": {
+               "buy_sku": "buy",
+               "get_sku": "get"
+            }
+         }
+      ],
+      "expected_total": 700
+   },
+   {
+      "category": "bogo",
+      "cart": [
+         {
+            "sku": "buy",
+            "category": "c",
+            "unit_price": 1000,
+            "qty": 2
+         },
+         {
+            "sku": "get",
+            "category": "c",
+            "unit_price": 500,
+            "qty": 3
+         }
+      ],
+      "rules": [
+         {
+            "id": "B",
+            "group": "b",
+            "type": "bogo",
+            "params": {
+               "buy_sku": "buy",
+               "get_sku": "get"
+            }
+         }
+      ],
+      "expected_total": 2500
+   },
+   {
+      "category": "bogo",
+      "cart": [
+         {
+            "sku": "buy",
+            "category": "c",
+            "unit_price": 800,
+            "qty": 3
+         },
+         {
+            "sku": "get",
+            "category": "c",
+            "unit_price": 200,
+            "qty": 2
+         }
+      ],
+      "rules": [
+         {
+            "id": "B",
+            "group": "b",
+            "type": "bogo",
+            "params": {
+               "buy_sku": "buy",
+               "get_sku": "get"
+            }
+         }
+      ],
+      "expected_total": 2400
+   },
+   {
+      "category": "bogo",
+      "cart": [
+         {
+            "sku": "buy",
+            "category": "c",
+            "unit_price": 1500,
+            "qty": 1
+         },
+         {
+            "sku": "get",
+            "category": "c",
+            "unit_price": 0,
+            "qty": 1
+         }
+      ],
+      "rules": [
+         {
+            "id": "B",
+            "group": "b",
+            "type": "bogo",
+            "params": {
+               "buy_sku": "buy",
+               "get_sku": "get"
+            }
+         }
+      ],
+      "expected_total": 1500
+   },
+   {
+      "category": "bogo",
+      "cart": [
+         {
+            "sku": "buy",
+            "category": "c",
+            "unit_price": 500,
+            "qty": 1
+         },
+         {
+            "sku": "get",
+            "category": "c",
+            "unit_price": 750,
+            "qty": 1
+         }
+      ],
+      "rules": [
+         {
+            "id": "B",
+            "group": "b",
+            "type": "bogo",
+            "params": {
+               "buy_sku": "buy",
+               "get_sku": "get"
+            }
+         }
+      ],
+      "expected_total": 500
+   },
+   {
+      "category": "bogo",
+      "cart": [
+         {
+            "sku": "buy",
+            "category": "c",
+            "unit_price": 1000,
+            "qty": 2
+         },
+         {
+            "sku": "get",
+            "category": "c",
+            "unit_price": 300,
+            "qty": 3
+         }
+      ],
+      "rules": [
+         {
+            "id": "B",
+            "group": "b",
+            "type": "bogo",
+            "params": {
+               "buy_sku": "buy",
+               "get_sku": "get"
+            }
+         }
+      ],
+      "expected_total": 2300
+   },
+   {
+      "category": "bogo",
+      "cart": [
+         {
+            "sku": "buy",
+            "category": "c",
+            "unit_price": 200,
+            "qty": 4
+         },
+         {
+            "sku": "get",
+            "category": "c",
+            "unit_price": 100,
+            "qty": 2
+         }
+      ],
+      "rules": [
+         {
+            "id": "B",
+            "group": "b",
+            "type": "bogo",
+            "params": {
+               "buy_sku": "buy",
+               "get_sku": "get"
+            }
+         }
+      ],
+      "expected_total": 800
+   },
+   {
+      "category": "exclusivity",
+      "cart": [
+         {
+            "sku": "item",
+            "category": "c",
+            "unit_price": 1000,
+            "qty": 1
+         }
+      ],
+      "rules": [
+         {
+            "id": "P",
+            "priority": 1,
+            "group": "pq",
+            "type": "percent_item",
+            "params": {
+               "sku": "item",
+               "pct": 10
+            }
+         },
+         {
+            "id": "Q",
+            "priority": 2,
+            "group": "pq",
+            "type": "percent_item",
+            "params": {
+               "sku": "item",
+               "pct": 15
+            }
+         }
+      ],
+      "expected_total": 850
+   },
+   {
+      "category": "exclusivity",
+      "cart": [
+         {
+            "sku": "item",
+            "category": "c",
+            "unit_price": 2000,
+            "qty": 2
+         }
+      ],
+      "rules": [
+         {
+            "id": "P",
+            "priority": 1,
+            "group": "pq",
+            "type": "percent_item",
+            "params": {
+               "sku": "item",
+               "pct": 10
+            }
+         },
+         {
+            "id": "Q",
+            "priority": 2,
+            "group": "pq",
+            "type": "percent_item",
+            "params": {
+               "sku": "item",
+               "pct": 15
+            }
+         }
+      ],
+      "expected_total": 3400
+   },
+   {
+      "category": "exclusivity",
+      "cart": [
+         {
+            "sku": "item",
+            "category": "c",
+            "unit_price": 999,
+            "qty": 1
+         }
+      ],
+      "rules": [
+         {
+            "id": "P",
+            "priority": 1,
+            "group": "pq",
+            "type": "percent_item",
+            "params": {
+               "sku": "item",
+               "pct": 10
+            }
+         },
+         {
+            "id": "Q",
+            "priority": 2,
+            "group": "pq",
+            "type": "percent_item",
+            "params": {
+               "sku": "item",
+               "pct": 15
+            }
+         }
+      ],
+      "expected_total": 850
+   },
+   {
+      "category": "exclusivity",
+      "cart": [
+         {
+            "sku": "item",
+            "category": "c",
+            "unit_price": 101,
+            "qty": 3
+         }
+      ],
+      "rules": [
+         {
+            "id": "P",
+            "priority": 1,
+            "group": "pq",
+            "type": "percent_item",
+            "params": {
+               "sku": "item",
+               "pct": 10
+            }
+         },
+         {
+            "id": "Q",
+            "priority": 2,
+            "group": "pq",
+            "type": "percent_item",
+            "params": {
+               "sku": "item",
+               "pct": 15
+            }
+         }
+      ],
+      "expected_total": 258
+   },
+   {
+      "category": "exclusivity",
+      "cart": [
+         {
+            "sku": "item",
+            "category": "c",
+            "unit_price": 500,
+            "qty": 4
+         }
+      ],
+      "rules": [
+         {
+            "id": "P",
+            "priority": 1,
+            "group": "pq",
+            "type": "percent_item",
+            "params": {
+               "sku": "item",
+               "pct": 10
+            }
+         },
+         {
+            "id": "Q",
+            "priority": 2,
+            "group": "pq",
+            "type": "percent_item",
+            "params": {
+               "sku": "item",
+               "pct": 15
+            }
+         }
+      ],
+      "expected_total": 1700
+   },
+   {
+      "category": "exclusivity",
+      "cart": [
+         {
+            "sku": "item",
+            "category": "c",
+            "unit_price": 333,
+            "qty": 3
+         }
+      ],
+      "rules": [
+         {
+            "id": "P",
+            "priority": 1,
+            "group": "pq",
+            "type": "percent_item",
+            "params": {
+               "sku": "item",
+               "pct": 10
+            }
+         },
+         {
+            "id": "Q",
+            "priority": 2,
+            "group": "pq",
+            "type": "percent_item",
+            "params": {
+               "sku": "item",
+               "pct": 15
+            }
+         }
+      ],
+      "expected_total": 852
+   },
+   {
+      "category": "exclusivity",
+      "cart": [
+         {
+            "sku": "item",
+            "category": "c",
+            "unit_price": 10000,
+            "qty": 1
+         }
+      ],
+      "rules": [
+         {
+            "id": "P",
+            "priority": 1,
+            "group": "pq",
+            "type": "percent_item",
+            "params": {
+               "sku": "item",
+               "pct": 10
+            }
+         },
+         {
+            "id": "Q",
+            "priority": 2,
+            "group": "pq",
+            "type": "percent_item",
+            "params": {
+               "sku": "item",
+               "pct": 15
+            }
+         }
+      ],
+      "expected_total": 8500
+   },
+   {
+      "category": "exclusivity",
+      "cart": [
+         {
+            "sku": "item",
+            "category": "c",
+            "unit_price": 250,
+            "qty": 2
+         }
+      ],
+      "rules": [
+         {
+            "id": "P",
+            "priority": 1,
+            "group": "pq",
+            "type": "percent_item",
+            "params": {
+               "sku": "item",
+               "pct": 10
+            }
+         },
+         {
+            "id": "Q",
+            "priority": 2,
+            "group": "pq",
+            "type": "percent_item",
+            "params": {
+               "sku": "item",
+               "pct": 15
+            }
+         }
+      ],
+      "expected_total": 426
+   },
+   {
+      "category": "exclusivity",
+      "cart": [
+         {
+            "sku": "item",
+            "category": "c",
+            "unit_price": 777,
+            "qty": 2
+         }
+      ],
+      "rules": [
+         {
+            "id": "P",
+            "priority": 1,
+            "group": "pq",
+            "type": "percent_item",
+            "params": {
+               "sku": "item",
+               "pct": 10
+            }
+         },
+         {
+            "id": "Q",
+            "priority": 2,
+            "group": "pq",
+            "type": "percent_item",
+            "params": {
+               "sku": "item",
+               "pct": 15
+            }
+         }
+      ],
+      "expected_total": 1322
+   },
+   {
+      "category": "exclusivity",
+      "cart": [
+         {
+            "sku": "item",
+            "category": "c",
+            "unit_price": 1,
+            "qty": 5
+         }
+      ],
+      "rules": [
+         {
+            "id": "P",
+            "priority": 1,
+            "group": "pq",
+            "type": "percent_item",
+            "params": {
+               "sku": "item",
+               "pct": 10
+            }
+         },
+         {
+            "id": "Q",
+            "priority": 2,
+            "group": "pq",
+            "type": "percent_item",
+            "params": {
+               "sku": "item",
+               "pct": 15
+            }
+         }
+      ],
+      "expected_total": 5
+   },
+   {
+      "category": "order_threshold",
+      "cart": [
+         {
+            "sku": "item",
+            "category": "c",
+            "unit_price": 1000,
+            "qty": 1
+         }
+      ],
+      "rules": [
+         {
+            "id": "T",
+            "group": "order",
+            "type": "order_threshold",
+            "params": {
+               "min_minor": 1000,
+               "amount": 100
+            }
+         }
+      ],
+      "expected_total": 900
+   },
+   {
+      "category": "order_threshold",
+      "cart": [
+         {
+            "sku": "item",
+            "category": "c",
+            "unit_price": 999,
+            "qty": 1
+         }
+      ],
+      "rules": [
+         {
+            "id": "T",
+            "group": "order",
+            "type": "order_threshold",
+            "params": {
+               "min_minor": 1000,
+               "amount": 100
+            }
+         }
+      ],
+      "expected_total": 999
+   },
+   {
+      "category": "order_threshold",
+      "cart": [
+         {
+            "sku": "item",
+            "category": "c",
+            "unit_price": 5000,
+            "qty": 2
+         }
+      ],
+      "rules": [
+         {
+            "id": "T",
+            "group": "order",
+            "type": "order_threshold",
+            "params": {
+               "min_minor": 8000,
+               "amount": 500
+            }
+         }
+      ],
+      "expected_total": 9500
+   },
+   {
+      "category": "order_threshold",
+      "cart": [
+         {
+            "sku": "item",
+            "category": "c",
+            "unit_price": 800,
+            "qty": 2
+         }
+      ],
+      "rules": [
+         {
+            "id": "T",
+            "group": "order",
+            "type": "order_threshold",
+            "params": {
+               "min_minor": 1500,
+               "amount": 200
+            }
+         }
+      ],
+      "expected_total": 1400
+   },
+   {
+      "category": "order_threshold",
+      "cart": [
+         {
+            "sku": "item",
+            "category": "c",
+            "unit_price": 700,
+            "qty": 3
+         }
+      ],
+      "rules": [
+         {
+            "id": "T",
+            "group": "order",
+            "type": "order_threshold",
+            "params": {
+               "min_minor": 2500,
+               "amount": 300
+            }
+         }
+      ],
+      "expected_total": 2100
+   },
+   {
+      "category": "order_threshold",
+      "cart": [
+         {
+            "sku": "item",
+            "category": "c",
+            "unit_price": 2500,
+            "qty": 1
+         }
+      ],
+      "rules": [
+         {
+            "id": "T",
+            "group": "order",
+            "type": "order_threshold",
+            "params": {
+               "min_minor": 2500,
+               "amount": 0
+            }
+         }
+      ],
+      "expected_total": 2500
+   },
+   {
+      "category": "order_threshold",
+      "cart": [
+         {
+            "sku": "item",
+            "category": "c",
+            "unit_price": 4000,
+            "qty": 1
+         }
+      ],
+      "rules": [
+         {
+            "id": "T",
+            "group": "order",
+            "type": "order_threshold",
+            "params": {
+               "min_minor": 4000,
+               "amount": 1000
+            }
+         }
+      ],
+      "expected_total": 3000
+   },
+   {
+      "category": "order_threshold",
+      "cart": [
+         {
+            "sku": "item",
+            "category": "c",
+            "unit_price": 1000,
+            "qty": 4
+         }
+      ],
+      "rules": [
+         {
+            "id": "T",
+            "group": "order",
+            "type": "order_threshold",
+            "params": {
+               "min_minor": 4500,
+               "amount": 500
+            }
+         }
+      ],
+      "expected_total": 4000
+   },
+   {
+      "category": "order_threshold",
+      "cart": [
+         {
+            "sku": "item",
+            "category": "c",
+            "unit_price": 333,
+            "qty": 3
+         }
+      ],
+      "rules": [
+         {
+            "id": "T",
+            "group": "order",
+            "type": "order_threshold",
+            "params": {
+               "min_minor": 999,
+               "amount": 75
+            }
+         }
+      ],
+      "expected_total": 924
+   },
+   {
+      "category": "order_threshold",
+      "cart": [
+         {
+            "sku": "item",
+            "category": "c",
+            "unit_price": 200,
+            "qty": 10
+         }
+      ],
+      "rules": [
+         {
+            "id": "T",
+            "group": "order",
+            "type": "order_threshold",
+            "params": {
+               "min_minor": 2000,
+               "amount": 250
+            }
+         }
+      ],
+      "expected_total": 1750
+   },
+   {
+      "category": "bundle",
+      "cart": [
+         {
+            "sku": "a",
+            "category": "c",
+            "unit_price": 1000,
+            "qty": 1
+         },
+         {
+            "sku": "b",
+            "category": "c",
+            "unit_price": 500,
+            "qty": 1
+         }
+      ],
+      "rules": [
+         {
+            "id": "B",
+            "group": "bundle",
+            "type": "bundle",
+            "params": {
+               "skus": [
+                  "a",
+                  "b"
+               ],
+               "price": 1300
+            }
+         }
+      ],
+      "expected_total": 1300
+   },
+   {
+      "category": "bundle",
+      "cart": [
+         {
+            "sku": "a",
+            "category": "c",
+            "unit_price": 2000,
+            "qty": 1
+         },
+         {
+            "sku": "b",
+            "category": "c",
+            "unit_price": 1000,
+            "qty": 1
+         }
+      ],
+      "rules": [
+         {
+            "id": "B",
+            "group": "bundle",
+            "type": "bundle",
+            "params": {
+               "skus": [
+                  "a",
+                  "b"
+               ],
+               "price": 2500
+            }
+         }
+      ],
+      "expected_total": 2500
+   },
+   {
+      "category": "bundle",
+      "cart": [
+         {
+            "sku": "a",
+            "category": "c",
+            "unit_price": 500,
+            "qty": 1
+         },
+         {
+            "sku": "b",
+            "category": "c",
+            "unit_price": 500,
+            "qty": 1
+         }
+      ],
+      "rules": [
+         {
+            "id": "B",
+            "group": "bundle",
+            "type": "bundle",
+            "params": {
+               "skus": [
+                  "a",
+                  "b"
+               ],
+               "price": 1200
+            }
+         }
+      ],
+      "expected_total": 1000
+   },
+   {
+      "category": "bundle",
+      "cart": [
+         {
+            "sku": "a",
+            "category": "c",
+            "unit_price": 1000,
+            "qty": 2
+         },
+         {
+            "sku": "b",
+            "category": "c",
+            "unit_price": 500,
+            "qty": 1
+         }
+      ],
+      "rules": [
+         {
+            "id": "B",
+            "group": "bundle",
+            "type": "bundle",
+            "params": {
+               "skus": [
+                  "a",
+                  "b"
+               ],
+               "price": 1300
+            }
+         }
+      ],
+      "expected_total": 2300
+   },
+   {
+      "category": "bundle",
+      "cart": [
+         {
+            "sku": "a",
+            "category": "c",
+            "unit_price": 1200,
+            "qty": 1
+         },
+         {
+            "sku": "b",
+            "category": "c",
+            "unit_price": 800,
+            "qty": 1
+         }
+      ],
+      "rules": [
+         {
+            "id": "B",
+            "group": "bundle",
+            "type": "bundle",
+            "params": {
+               "skus": [
+                  "a",
+                  "b"
+               ],
+               "price": 1600
+            }
+         }
+      ],
+      "expected_total": 1600
+   },
+   {
+      "category": "bundle",
+      "cart": [
+         {
+            "sku": "a",
+            "category": "c",
+            "unit_price": 300,
+            "qty": 1
+         },
+         {
+            "sku": "b",
+            "category": "c",
+            "unit_price": 200,
+            "qty": 1
+         }
+      ],
+      "rules": [
+         {
+            "id": "B",
+            "group": "bundle",
+            "type": "bundle",
+            "params": {
+               "skus": [
+                  "a",
+                  "b"
+               ],
+               "price": 400
+            }
+         }
+      ],
+      "expected_total": 400
+   },
+   {
+      "category": "bundle",
+      "cart": [
+         {
+            "sku": "a",
+            "category": "c",
+            "unit_price": 1000,
+            "qty": 1
+         },
+         {
+            "sku": "b",
+            "category": "c",
+            "unit_price": 1000,
+            "qty": 1
+         }
+      ],
+      "rules": [
+         {
+            "id": "B",
+            "group": "bundle",
+            "type": "bundle",
+            "params": {
+               "skus": [
+                  "a",
+                  "b"
+               ],
+               "price": 1500
+            }
+         }
+      ],
+      "expected_total": 1500
+   },
+   {
+      "category": "bundle",
+      "cart": [
+         {
+            "sku": "a",
+            "category": "c",
+            "unit_price": 100,
+            "qty": 1
+         },
+         {
+            "sku": "b",
+            "category": "c",
+            "unit_price": 100,
+            "qty": 1
+         }
+      ],
+      "rules": [
+         {
+            "id": "B",
+            "group": "bundle",
+            "type": "bundle",
+            "params": {
+               "skus": [
+                  "a",
+                  "b"
+               ],
+               "price": 150
+            }
+         }
+      ],
+      "expected_total": 150
+   },
+   {
+      "category": "bundle",
+      "cart": [
+         {
+            "sku": "a",
+            "category": "c",
+            "unit_price": 1000,
+            "qty": 2
+         },
+         {
+            "sku": "b",
+            "category": "c",
+            "unit_price": 100,
+            "qty": 1
+         }
+      ],
+      "rules": [
+         {
+            "id": "B",
+            "group": "bundle",
+            "type": "bundle",
+            "params": {
+               "skus": [
+                  "a",
+                  "b"
+               ],
+               "price": 900
+            }
+         }
+      ],
+      "expected_total": 1900
+   },
+   {
+      "category": "bundle",
+      "cart": [
+         {
+            "sku": "a",
+            "category": "c",
+            "unit_price": 800,
+            "qty": 1
+         },
+         {
+            "sku": "b",
+            "category": "c",
+            "unit_price": 400,
+            "qty": 1
+         }
+      ],
+      "rules": [
+         {
+            "id": "B",
+            "group": "bundle",
+            "type": "bundle",
+            "params": {
+               "skus": [
+                  "a",
+                  "b"
+               ],
+               "price": 1000
+            }
+         }
+      ],
+      "expected_total": 1000
+   }
+]

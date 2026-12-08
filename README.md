@@ -28,12 +28,27 @@ uvicorn app.main:app --reload
 ```
 
 The application creates its tables when `app.main` is imported.
+`create_all` does not migrate an existing schema. To start a disposable demo
+with a fresh database volume, run `docker compose down -v` before starting it
+again; this deletes all persisted demo data.
 
 ## Tests
 
 ```bash
 python -m pytest -q
 ```
+
+For a 10-second load run against a running service, the harness sends a
+30-line cart with 500 rules at a target of 200 requests per second and
+publishes a revised ruleset halfway through:
+
+```bash
+python -m harness.load
+```
+
+Use `--duration-seconds`, `--rps`, `--workers`, or `--base-url` to adjust the
+run. The report includes completed throughput, p95 latency, and quote counts
+by ruleset version.
 
 ## API
 
@@ -50,19 +65,22 @@ python -m pytest -q
 
 ## Known limits
 
-- Rule selection uses a bounded depth-first search with a 20 ms / 20,000-node
-  budget. If the budget is reached, it returns the best combination found so
-  far; it does not guarantee a global optimum or use a greedy fallback.
+- Rule selection uses a deterministic bounded depth-first search with a
+  20,000-node budget. If the budget is reached, it returns the best combination
+  found so far; it does not guarantee a global optimum or use a greedy fallback.
 - At most one eligible order-level rule is applied. Unit-level rules in the
-  same group cannot stack. The engine currently does not use rule `priority`
-  or `stackable`; equal-savings combinations keep the first one encountered
-  during the search, which depends on input rule order.
+  same group cannot stack. Equal-savings combinations use `(priority, rule ID)`
+  as a deterministic tie-breaker. The `stackable` field is not used.
 - A quote stores the ruleset version used to price it, but the database does
   not declare a foreign key from quotes to rulesets. Replay compares totals,
   not the full quote trace.
-- Redemption checks and inserts within a database transaction, but there is
-  no row lock or uniqueness constraint to prevent concurrent requests from
-  both passing the check.
+- Redemption checks the previous 30 days, but `redemptions` also has a
+  lifetime unique constraint on each customer/rule pair. Newly initialized
+  databases therefore allow only one redemption per pair, even after 30 days;
+  requests for the same pair are not explicitly serialized.
+- `nth_visit` redemption requires the request's `visit_count` to identify the
+  visit immediately before the configured visit number. `once_30d` redemption
+  is checked against persisted redemption records.
 - Repeating `POST /quotes` creates a new quote; it is not an idempotency
   mechanism. There is no authentication or authorization.
 - Line-discount allocation is a breakdown of the quote discount; the service
@@ -74,4 +92,4 @@ python -m pytest -q
 - Add property-based tests for discount spreading.
 - Add a rule simulation endpoint for evaluating draft rules against historical
   carts.
-- Add database-level concurrency protection for customer redemption limits.
+- Add database migrations instead of relying on `create_all` for schema changes.

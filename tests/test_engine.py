@@ -44,6 +44,50 @@ def test_exclusivity():
     ids = [a["rule"] for a in q.applied]
     assert "Q" in ids and "P" not in ids
 
+
+def test_equal_savings_use_priority_then_rule_id_independent_of_input_order():
+    cart = [CartLine("item", "c", 2000, 1, "line")]
+    ruleset = [
+        Rule("Z", 2, "z", "fixed_item", {"sku": "item", "amount": 500}),
+        Rule("B", 1, "b", "fixed_item", {"sku": "item", "amount": 500}),
+        Rule("A", 1, "a", "fixed_item", {"sku": "item", "amount": 500}),
+    ]
+
+    forward = price_cart(cart, ruleset, version=1)
+    reverse = price_cart(cart, list(reversed(ruleset)), version=1)
+
+    assert forward.applied == reverse.applied == [{"rule": "A", "saving": 500}]
+
+
+def test_search_uses_node_budget_without_wall_clock_cutoff():
+    cart = [CartLine("item", "c", 2000, 1, "line")]
+    ruleset = [
+        Rule(f"R{index:02}", index, f"g{index}", "fixed_item",
+             {"sku": "item", "amount": 100 + index})
+        for index in range(10)
+    ]
+
+    results = [price_cart(cart, ruleset, version=1, node_limit=20) for _ in range(5)]
+
+    assert all(result.total == results[0].total for result in results)
+    assert all(result.applied == results[0].applied for result in results)
+
+
+def test_nth_visit_applies_only_on_the_configured_visit():
+    rule = Rule(
+        "N",
+        1,
+        "visits",
+        "nth_visit",
+        {"n": 3, "amount": 250},
+    )
+    cart = [CartLine("item", "c", 2000, 1, "line")]
+
+    assert price_cart(cart, [rule], 1, {"visit_count": 1}).discount == 0
+    assert price_cart(cart, [rule], 1, {"visit_count": 2}).discount == 250
+    assert price_cart(cart, [rule], 1, {"visit_count": 3}).discount == 0
+
+
 def test_spread_exact():
     c = [CartLine(sku="a", category="c", unit_price=1000, qty=1, line_id="l0"),
          CartLine(sku="b", category="c", unit_price=1000, qty=1, line_id="l1"),

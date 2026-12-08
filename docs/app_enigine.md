@@ -38,15 +38,16 @@ being consumed more than once. Unit-level rules in the same `group` are
 mutually exclusive. It then adds at most one eligible order-level discount:
 the eligible order-level rule with the largest positive `amount`.
 
-The search is bounded by a 20 ms time limit and a 20,000-node limit, so it
-returns the best combination it found before either limit is reached. The
-current selection logic does not use a rule's `priority` or `stackable` field.
+The search is bounded by a 20,000-node limit, so it returns the best
+combination it found before that limit is reached. Equal-savings combinations
+use ascending `(priority, rule ID)` order; the `stackable` field is not used.
 If total discounts exceed the cart total, the final total is clamped to zero
 and the discount is capped at the cart total.
 
-Order-level eligibility reads `visit_count` and `redeemed_30d` from the quote
-context. It does not query redemption records; redemption persistence is
-handled separately by the API.
+Order-level quote eligibility reads `visit_count` and `redeemed_30d` from the
+quote context. `nth_visit` applies only when `visit_count + 1 == n`. During
+redemption, `nth_visit` uses the request's `visit_count`, while `once_30d` is
+checked against persisted redemption records.
 
 ## Per-line discount allocation
 
